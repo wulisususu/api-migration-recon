@@ -1,0 +1,209 @@
+{# 接口详情的主体。htmx 操作后整块替换，所以结论、映射、差异都在这里面。 #}
+<nav class="crumbs small">
+  <a href="/">← 总览</a>
+  <span class="spacer"></span>
+  {% if prev_id %}<a href="/items/{{ prev_id }}">上一个 {{ prev_id }}</a>{% endif %}
+  {% if next_id %}<a href="/items/{{ next_id }}">下一个 {{ next_id }}</a>{% endif %}
+</nav>
+
+<header class="item-head">
+  <h1>{{ v.id }}{% if v.item.note %} · {{ v.item.note }}{% endif %}</h1>
+  <p class="endpoint big">
+    <code>{{ v.item.old.method }} {{ v.item.old.path }}</code>
+    <span class="arrow">→</span>
+    <code>{{ v.item.new.method }} {{ v.item.new.path }}</code>
+  </p>
+  <p>
+    清单状态 <strong>{{ v.item.claimed_status }}</strong>
+    <span class="sep">·</span>
+    当前结论 <span class="chip c-{{ v.verdict|vclass }}">{{ v.verdict }}</span>
+    <span class="muted">{{ v.verdict_note }}</span>
+  </p>
+</header>
+
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+
+<section>
+  <h2>调用记录</h2>
+  <div class="table-wrap">
+  <table class="calls">
+    <thead><tr><th>调用</th><th>请求</th><th>状态码</th><th>耗时</th><th>证据</th></tr></thead>
+    <tbody>
+    {% for c in v.calls %}
+      <tr>
+        <td class="nowrap">{{ c.label }}</td>
+        <td><code>{{ c.method }} {{ c.url }}</code>{% if c.json_body %} <code class="muted">{{ c.json_body|short(60) }}</code>{% endif %}</td>
+        <td class="nowrap">{% if c.blocked %}<span class="chip c-gap">已拦截</span> <span class="small muted">{{ c.note }}</span>{% elif c.error %}<span class="chip c-def">失败</span>{% else %}{{ c.status }}{% endif %}</td>
+        <td class="nowrap small">{{ c.elapsed_ms }} ms</td>
+        <td>{% if v.evidence.get(c.label) %}<a href="/evidence/{{ v.evidence[c.label] }}">{{ v.evidence[c.label] }}</a>{% endif %}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% if v.noise %}
+  <p class="small muted">自动识别的噪声（同一请求调两次旧接口就不一样，不算差异）：
+    {% for f in v.noise %}<code>{{ f.path }}</code>{% if not loop.last %}、{% endif %}{% endfor %}</p>
+  {% endif %}
+</section>
+
+{% if v.short_circuit %}
+<section>
+  <article class="card note">
+    <p><strong>到这里就停了，不做字段比较，也不送模型。</strong>{{ v.short_note }}。</p>
+    {% if SHORT_NEXT_STEP.get(v.short_circuit) %}<p class="muted">{{ SHORT_NEXT_STEP[v.short_circuit] }}</p>{% endif %}
+  </article>
+</section>
+{% elif not v.first_pass %}
+<section>
+  <article class="card note"><p>除噪声字段外，新旧两边的响应完全一致，不需要确认。</p></article>
+</section>
+{% else %}
+
+{% if v.mappings %}
+<section>
+  <h2>① 字段映射 <span class="small muted">{{ v.mappings|selectattr("decision")|list|length }}/{{ v.mappings|length }}</span></h2>
+  <p class="muted small">第一遍比较里同时出现了“旧有新无”和“新有旧无”的字段，可能只是改了名。接受映射后，程序把新响应里的字段按映射改回旧名字，再比一遍，改名字段内部的差异这时才会出现。</p>
+  {% for m in v.mappings %}
+  <article class="card mapping {{ 'decided' if m.decision }}">
+    <div class="card-head">
+      <span class="tag sample">示例判断</span>
+      <span>关系：{{ m.mapping.relation }}</span>
+      {% if m.mapping.confidence is not none %}<span class="muted">置信度 {{ m.mapping.confidence }}</span>{% endif %}
+      {% if m.mapping.registry_id %}<span class="chip c-exp">登记表 {{ m.mapping.registry_id }}</span>{% endif %}
+    </div>
+    <p class="mapping-paths"><code>{{ m.mapping.old }}</code> <span class="arrow">→</span> <code>{{ m.mapping.new }}</code></p>
+    <p class="muted">{{ m.mapping.rationale }}</p>
+    <div class="btn-row">
+      {% if m.decision %}
+        <span class="decided-text">{{ "已接受" if m.accepted else "已拒绝" }} <span class="muted small">{{ m.decision.at }}</span></span>
+        <button class="link" hx-post="/items/{{ v.id }}/mappings/{{ m.id }}" hx-vals='{"action": "undo"}'>撤销</button>
+      {% else %}
+        <button hx-post="/items/{{ v.id }}/mappings/{{ m.id }}" hx-vals='{"action": "accept"}'>接受映射</button>
+        <button class="outline" hx-post="/items/{{ v.id }}/mappings/{{ m.id }}" hx-vals='{"action": "reject"}'>拒绝</button>
+      {% endif %}
+    </div>
+  </article>
+  {% endfor %}
+  {% for m, reason in v.rejected_mappings %}
+  <p class="error small">映射 {{ m.old }} → {{ m.new }} 没有生效：{{ reason }}</p>
+  {% endfor %}
+</section>
+{% endif %}
+
+<section>
+  <h2>{{ "② " if v.mappings }}差异定性 {% if v.diffs %}<span class="small muted">{{ v.diffs|selectattr("decision")|list|length }}/{{ v.diffs|length }}</span>{% endif %}</h2>
+  {% if v.mapping_stage == "pending" %}
+    <article class="card note"><p class="muted">先处理上面的字段映射。映射确认、重比之后，才知道最终有哪些差异要定性。</p></article>
+  {% else %}
+    {% if v.mapping_stage == "done" %}<p class="muted small">下面是按映射重比之后的差异。</p>{% endif %}
+    {% for d in v.diffs %}
+    <article class="card diff {{ 'decided' if d.decision }}">
+      <div class="card-head">
+        <code class="path">{{ d.fact.path }}</code>{% if d.fact.new_path %} <span class="arrow">→</span> <code class="path">{{ d.fact.new_path }}</code>{% endif %}
+        <span class="kind">{{ d.kind_text }}</span>
+        {% if d.fact.count > 1 %}<span class="muted small">出现 {{ d.fact.count }} 次</span>{% endif %}
+      </div>
+      {% if d.fact.kind != "renamed" %}
+      <dl class="vals">
+        <dt>旧</dt><dd><code>{{ d.fact.old|short }}</code></dd>
+        <dt>新</dt><dd><code>{{ d.fact.new|short }}</code></dd>
+      </dl>
+      {% endif %}
+      <p class="small">证据：{% for e in d.evidence_ids %}<a href="/evidence/{{ e }}">{{ e }}</a> <span class="muted">{{ run.evidence.get(e, {}).get("locator", "") }}</span>{% if not loop.last %}；{% endif %}{% endfor %}</p>
+
+      {% if d.judgement %}
+      <div class="judgement">
+        <div class="card-head">
+          <span class="tag sample">示例判断</span>
+          <span class="chip c-{{ d.judgement.verdict|vclass }}">{{ d.judgement.verdict }}</span>
+          <span>{{ d.judgement.category }}</span>
+          {% if d.judgement.registry_id %}<span class="chip c-exp">登记表 {{ d.judgement.registry_id }}</span>{% endif %}
+        </div>
+        <p>{{ d.judgement.rationale }}</p>
+      </div>
+      {% else %}
+      <p class="muted small">这条差异还没有模型判断（原型只给开发集写了示例），可以直接人工判断。</p>
+      {% endif %}
+
+      {% if d.decision %}
+      <div class="btn-row">
+        <span class="decided-text">
+          {% if d.decision.action == "confirm" %}人工已确认：<span class="chip c-{{ d.final_verdict|vclass }}">{{ d.final_verdict }}</span>
+          {% elif d.decision.action == "override" %}人工推翻为 <span class="chip c-{{ d.final_verdict|vclass }}">{{ d.final_verdict }}</span> {{ d.final_category }}，理由：{{ d.decision.reason }}
+          {% else %}人工判断为 <span class="chip c-{{ d.final_verdict|vclass }}">{{ d.final_verdict }}</span> {{ d.final_category }}，理由：{{ d.decision.reason }}{% endif %}
+          <span class="muted small">{{ d.decision.at }}</span>
+        </span>
+        <button class="link" hx-post="/items/{{ v.id }}/diffs" hx-vals='{{ {"key": d.key, "action": "undo"}|tojson }}'>撤销</button>
+      </div>
+      {% else %}
+      <div class="btn-row">
+        {% if d.can_confirm %}
+        <button hx-post="/items/{{ v.id }}/diffs" hx-vals='{{ {"key": d.key, "action": "confirm"}|tojson }}'>确认</button>
+        {% elif d.judgement %}
+        <span class="small muted">模型没把握的判断不能直接确认，请给出结论。</span>
+        {% endif %}
+      </div>
+      <details class="override" {{ "open" if d.judgement and not d.can_confirm }}>
+        <summary>{{ "推翻并写理由" if d.can_confirm else ("给出结论" if d.judgement else "人工判断") }}</summary>
+        <form hx-post="/items/{{ v.id }}/diffs">
+          <input type="hidden" name="key" value="{{ d.key }}">
+          <input type="hidden" name="action" value="{{ 'override' if d.judgement else 'manual' }}">
+          <div class="form-row">
+            <label>结论
+              <select name="verdict" required>
+                <option value="">请选择</option>
+                {% for c in TRIAGE_CHOICES %}<option value="{{ c }}">{{ c }}</option>{% endfor %}
+              </select>
+            </label>
+            <label>类别
+              <input name="category" list="categories" value="{{ (d.judgement or {}).get('category', '') }}" placeholder="如 字段改名">
+            </label>
+          </div>
+          <label>理由（必填）
+            <textarea name="reason" rows="2" required placeholder="为什么这样判断"></textarea>
+          </label>
+          <button type="submit">提交</button>
+        </form>
+      </details>
+      {% endif %}
+    </article>
+    {% endfor %}
+  {% endif %}
+</section>
+{% endif %}
+
+<section>
+  <h2>还没接入的证据</h2>
+  <div class="todo-grid">
+    <article class="card todo">
+      <strong>代码证据 · 第 2 周</strong>
+      <p class="small muted">扫描两边源码：路由在不在、参数有没有用进 SQL、SQL 查了哪些表，再对照新库的表结构。结论会带文件名和行号。</p>
+    </article>
+    {% if v.has_query %}
+    <article class="card todo">
+      <strong>性质测试 · 第 3 周</strong>
+      <p class="small muted">这个接口带查询参数。模型从模板库里挑测试（比如“过滤一致”“非法输入对照”），程序执行，结果作为运行证据。</p>
+    </article>
+    {% endif %}
+  </div>
+</section>
+
+<section>
+  <h2>原始响应对照</h2>
+  <p class="small muted">左边是旧接口第一次调用，右边是新接口；有差异的行标了底色。数组只展开前 5 项。</p>
+  <div class="grid2">
+    <div>
+      <div class="small"><strong>旧</strong> {{ v.item.old.method }} {{ v.item.old.path }}{% if v.evidence.get("old#1") %} · <a href="/evidence/{{ v.evidence['old#1'] }}">{{ v.evidence['old#1'] }}</a>{% endif %}</div>
+      <pre class="json">{{ old_json }}</pre>
+    </div>
+    <div>
+      <div class="small"><strong>新</strong> {{ v.item.new.method }} {{ v.item.new.path }}{% if v.evidence.get("new") %} · <a href="/evidence/{{ v.evidence['new'] }}">{{ v.evidence['new'] }}</a>{% endif %}</div>
+      <pre class="json">{{ new_json }}</pre>
+    </div>
+  </div>
+</section>
+
+<datalist id="categories">
+  {% for c in CATEGORIES %}<option value="{{ c }}">{% endfor %}
+</datalist>

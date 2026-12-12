@@ -1,0 +1,16 @@
+id,old_method,old_path,old_sample,new_method,new_path,new_sample,claimed_status,writable,note
+A1,GET,/api/books/<id>,"{""path"": {""id"": 1}, ""query"": {}, ""json"": null}",GET,/v2/books/{id},"{""path"": {""id"": 1}, ""query"": {}, ""json"": null}",已完成,false,图书详情
+A2,GET,/api/books,"{""path"": {}, ""query"": {""page"": 1, ""size"": 10}, ""json"": null}",GET,/v2/books,"{""path"": {}, ""query"": {""current"": 1, ""size"": 10}, ""json"": null}",已完成,false,图书分页列表
+A3,GET,/api/readers,"{""path"": {}, ""query"": {""city"": ""盐城""}, ""json"": null}",GET,/v2/readers,"{""path"": {}, ""query"": {""city"": ""盐城""}, ""json"": null}",已完成,false,按城市查读者
+A4,GET,/api/loans/overdue,"{""path"": {}, ""query"": {}, ""json"": null}",GET,/v2/loans/overdue,"{""path"": {}, ""query"": {}, ""json"": null}",已完成,false,逾期借阅及罚金
+A5,GET,/api/branches/<id>/stats,"{""path"": {""id"": 1}, ""query"": {}, ""json"": null}",GET,/v2/branches/{id}/stats,"{""path"": {""id"": 1}, ""query"": {}, ""json"": null}",已完成,false,分馆统计
+A6,GET,/api/books/<id>/stock,"{""path"": {""id"": 7}, ""query"": {}, ""json"": null}",GET,/v2/books/{id}/stock,"{""path"": {""id"": 7}, ""query"": {}, ""json"": null}",已完成,false,图书各分馆库存
+A7,GET,/api/branches,"{""path"": {}, ""query"": {}, ""json"": null}",GET,/v2/branches,"{""path"": {}, ""query"": {}, ""json"": null}",已完成,false,分馆列表
+A8,POST,/api/loans,"{""path"": {}, ""query"": {}, ""json"": {""bookId"": 2, ""readerId"": 3, ""branchId"": 1}}",POST,/v2/loans,"{""path"": {}, ""query"": {}, ""json"": {""bookId"": 2, ""readerId"": 3, ""branchId"": 1}}",已完成,true,新建借阅
+B1,GET,/api/loans/<id>,"{""path"": {""id"": 1}, ""query"": {}, ""json"": null}",GET,/v2/loans/{id},"{""path"": {""id"": 1}, ""query"": {}, ""json"": null}",已完成,false,借阅详情
+B2,GET,/api/loans,"{""path"": {}, ""query"": {""page"": 1, ""size"": 10}, ""json"": null}",GET,/v2/loans,"{""path"": {}, ""query"": {""page"": 1, ""pageSize"": 10}, ""json"": null}",已完成,false,借阅分页列表
+B3,GET,/api/books/search,"{""path"": {}, ""query"": {""keyword"": ""海岸"", ""category"": ""fiction""}, ""json"": null}",GET,/v2/books/search,"{""path"": {}, ""query"": {""keyword"": ""海岸"", ""category"": ""fiction""}, ""json"": null}",已完成,false,按关键词和分类搜索图书
+B4,GET,/api/reports/monthly,"{""path"": {}, ""query"": {""month"": ""2026-11""}, ""json"": null}",GET,/v2/reports/monthly,"{""path"": {}, ""query"": {""month"": ""2026-11""}, ""json"": null}",已完成,false,月度报表
+B5,GET,/api/readers/<id>/history,"{""path"": {""id"": 1}, ""query"": {}, ""json"": null}",GET,/v2/readers/{id}/history,"{""path"": {""id"": 1}, ""query"": {}, ""json"": null}",已完成,false,读者借阅历史
+B6,GET,/api/readers/<id>/profile,"{""path"": {""id"": 1}, ""query"": {}, ""json"": null}",GET,/v2/readers/{id}/profile,"{""path"": {""id"": 1}, ""query"": {}, ""json"": null}",已完成,false,读者资料
+B7,GET,/api/categories,"{""path"": {}, ""query"": {}, ""json"": null}",GET,/v2/categories,"{""path"": {}, ""query"": {}, ""json"": null}",已完成,false,图书分类

@@ -1,0 +1,31 @@
+[project]
+name = "api-migration-recon"
+version = "0.1.0"
+description = "接口迁移验收对账助手：对照迁移清单采集代码和运行证据，借助平台模型判断差异，生成带证据链的验收报告"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+  "fastapi>=0.115",
+  "uvicorn>=0.30",
+  "flask>=3.0",
+  "httpx>=0.27",
+  "jinja2>=3.1",
+  "pyyaml>=6.0",
+  "openai>=1.40",
+]
+
+[project.scripts]
+recon = "recon.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["recon", "demo"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

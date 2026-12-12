@@ -1,0 +1,23 @@
+# recon 配置样例。复制成 recon.toml 后按自己的项目修改；相对路径按本文件所在目录解析。
+# 这份样例指向 `recon demo serve` 启动的示例服务，可以直接拿来试：
+#   终端 1：uv run recon demo serve
+#   终端 2：uv run recon run --config recon.example.toml
+
+checklist = "demo/checklist.csv"   # 迁移清单
+registry = "demo/registry.csv"     # 预期变更登记表（可选）
+out_dir = "runs"
+
+[old]
+base_url = "http://127.0.0.1:5001"
+source = "demo/old_service"         # 第 2 周起用于代码扫描
+
+[new]
+base_url = "http://127.0.0.1:5002"
+source = "demo/new_service"         # 第 2 周起用于代码扫描
+# database = "path/to/new.db"       # 第 2 周起用于表结构比对
+
+[runner]
+sandbox = false                     # 默认只读：非 GET 请求一律拦截
+reset_command = ""                  # 开沙箱时每次写调用前执行，{side} 会换成 old 或 new
+timeout_s = 10
+noise_gap_ms = 5                    # 两次调用旧接口之间的间隔

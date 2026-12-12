@@ -1,0 +1,3 @@
+id,item_id,old_path,new_path,change,description
+R1,A6,$.data.branches[*].qty,$.data.branches[*].available,改名,库存数量字段 qty 改名为 available，和新版前端约定一致
+R2,B6,$.data.memberLevel,$.data.memberLevel,取值变化,会员等级从数字 1/2/3 改为枚举 BRONZE/SILVER/GOLD

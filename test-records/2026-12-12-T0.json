@@ -1,0 +1,273 @@
+{
+  "code": "T0",
+  "title": "示例系统零差异自检",
+  "captured_at": "2026-12-12T04:01:01+08:00",
+  "passed": true,
+  "run_id": "run-20261212-005",
+  "code_version": {
+    "commit": null,
+    "fingerprint": "1118246c55e0399fe962d680f3e5dd0e15cf23cf69c413ade48c5ada99401ac2"
+  },
+  "setup": {
+    "variant": "clean",
+    "sandbox": true,
+    "new_tables": [
+      "books",
+      "branches",
+      "categories",
+      "loan_penalty",
+      "loans",
+      "readers",
+      "report_snapshot",
+      "stock"
+    ]
+  },
+  "criteria": [
+    "15 个接口的旧#1、旧#2、新三次调用都返回 2xx",
+    "扣掉噪声字段后零差异",
+    "每个接口检出的噪声字段恰好是 $.traceId 和 $.serverTime"
+  ],
+  "model_calls": 0,
+  "items": [
+    {
+      "id": "A1",
+      "new": "GET /v2/books/{id}",
+      "status": {
+        "old#1": 200,
+        "old#2": 200,
+        "new": 200
+      },
+      "noise": [
+        "$.serverTime",
+        "$.traceId"
+      ],
+      "diffs": 0,
+      "passed": true,
+      "problems": []
+    },
+    {
+      "id": "A2",
+      "new": "GET /v2/books",
+      "status": {
+        "old#1": 200,
+        "old#2": 200,
+        "new": 200
+      },
+      "noise": [
+        "$.serverTime",
+        "$.traceId"
+      ],
+      "diffs": 0,
+      "passed": true,
+      "problems": []
+    },
+    {
+      "id": "A3",
+      "new": "GET /v2/readers",
+      "status": {
+        "old#1": 200,
+        "old#2": 200,
+        "new": 200
+      },
+      "noise": [
+        "$.serverTime",
+        "$.traceId"
+      ],
+      "diffs": 0,
+      "passed": true,
+      "problems": []
+    },
+    {
+      "id": "A4",
+      "new": "GET /v2/loans/overdue",
+      "status": {
+        "old#1": 200,
+        "old#2": 200,
+        "new": 200
+      },
+      "noise": [
+        "$.serverTime",
+        "$.traceId"
+      ],
+      "diffs": 0,
+      "passed": true,
+      "problems": []
+    },
+    {
+      "id": "A5",
+      "new": "GET /v2/branches/{id}/stats",
+      "status": {
+        "old#1": 200,
+        "old#2": 200,
+        "new": 200
+      },
+      "noise": [
+        "$.serverTime",
+        "$.traceId"
+      ],
+      "diffs": 0,
+      "passed": true,
+      "problems": []
+    },
+    {
+      "id": "A6",
+      "new": "GET /v2/books/{id}/stock",
+      "status": {
+        "old#1": 200,
+        "old#2": 200,
+        "new": 200
+      },
+      "noise": [
+        "$.serverTime",
+        "$.traceId"
+      ],
+      "diffs": 0,
+      "passed": true,
+      "problems": []
+    },
+    {
+      "id": "A7",
+      "new": "GET /v2/branches",
+      "status": {
+        "old#1": 200,
+        "old#2": 200,
+        "new": 200
+      },
+      "noise": [
+        "$.serverTime",
+        "$.traceId"
+      ],
+      "diffs": 0,
+      "passed": true,
+      "problems": []
+    },
+    {
+      "id": "A8",
+      "new": "POST /v2/loans",
+      "status": {
+        "old#1": 200,
+        "old#2": 200,
+        "new": 200
+      },
+      "noise": [
+        "$.serverTime",
+        "$.traceId"
+      ],
+      "diffs": 0,
+      "passed": true,
+      "problems": []
+    },
+    {
+      "id": "B1",
+      "new": "GET /v2/loans/{id}",
+      "status": {
+        "old#1": 200,
+        "old#2": 200,
+        "new": 200
+      },
+      "noise": [
+        "$.serverTime",
+        "$.traceId"
+      ],
+      "diffs": 0,
+      "passed": true,
+      "problems": []
+    },
+    {
+      "id": "B2",
+      "new": "GET /v2/loans",
+      "status": {
+        "old#1": 200,
+        "old#2": 200,
+        "new": 200
+      },
+      "noise": [
+        "$.serverTime",
+        "$.traceId"
+      ],
+      "diffs": 0,
+      "passed": true,
+      "problems": []
+    },
+    {
+      "id": "B3",
+      "new": "GET /v2/books/search",
+      "status": {
+        "old#1": 200,
+        "old#2": 200,
+        "new": 200
+      },
+      "noise": [
+        "$.serverTime",
+        "$.traceId"
+      ],
+      "diffs": 0,
+      "passed": true,
+      "problems": []
+    },
+    {
+      "id": "B4",
+      "new": "GET /v2/reports/monthly",
+      "status": {
+        "old#1": 200,
+        "old#2": 200,
+        "new": 200
+      },
+      "noise": [
+        "$.serverTime",
+        "$.traceId"
+      ],
+      "diffs": 0,
+      "passed": true,
+      "problems": []
+    },
+    {
+      "id": "B5",
+      "new": "GET /v2/readers/{id}/history",
+      "status": {
+        "old#1": 200,
+        "old#2": 200,
+        "new": 200
+      },
+      "noise": [
+        "$.serverTime",
+        "$.traceId"
+      ],
+      "diffs": 0,
+      "passed": true,
+      "problems": []
+    },
+    {
+      "id": "B6",
+      "new": "GET /v2/readers/{id}/profile",
+      "status": {
+        "old#1": 200,
+        "old#2": 200,
+        "new": 200
+      },
+      "noise": [
+        "$.serverTime",
+        "$.traceId"
+      ],
+      "diffs": 0,
+      "passed": true,
+      "problems": []
+    },
+    {
+      "id": "B7",
+      "new": "GET /v2/categories",
+      "status": {
+        "old#1": 200,
+        "old#2": 200,
+        "new": 200
+      },
+      "noise": [
+        "$.serverTime",
+        "$.traceId"
+      ],
+      "diffs": 0,
+      "passed": true,
+      "problems": []
+    }
+  ]
+}

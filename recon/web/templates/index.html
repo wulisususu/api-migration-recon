@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}总览{% endblock %}
+{% block content %}
+<hgroup>
+  <h1>{{ run.meta.target or run.id }}</h1>
+  <p>{{ run.id }} · {{ run.meta.started_at }} · 沙箱{{ "开" if run.meta.sandbox else "关" }} · 模型调用 0 次（未接入）</p>
+</hgroup>
+
+<section class="progress-row">
+  <div>
+    <strong>{{ decisions_done }}</strong> / {{ decisions_total }} 条判断已处理
+    <progress value="{{ decisions_done }}" max="{{ decisions_total or 1 }}"></progress>
+  </div>
+  <div class="actions">
+    <a href="/report" role="button">验收报告</a>
+    {% if decisions_done %}
+    <button class="secondary outline" hx-post="/reset" hx-confirm="清空这次运行的全部确认记录？">清空确认记录</button>
+    {% endif %}
+  </div>
+</section>
+
+<nav class="filters" aria-label="按结论筛选">
+  <a href="/" class="{{ 'active' if not filter }}"><span class="chip c-all">全部 {{ all_count }}</span></a>
+  {% for name, n in counts.items() if n %}
+  <a href="/?v={{ name }}" class="{{ 'active' if filter == name }}"><span class="chip c-{{ name|vclass }}">{{ name }} {{ n }}</span></a>
+  {% endfor %}
+</nav>
+
+<div class="table-wrap">
+<table class="striped items">
+  <thead>
+    <tr><th>编号</th><th>旧接口 → 新接口</th><th>清单</th><th>结论</th><th>进度</th><th>说明</th></tr>
+  </thead>
+  <tbody>
+  {% for x in views %}
+    <tr>
+      <td><a href="/items/{{ x.id }}"><strong>{{ x.id }}</strong></a></td>
+      <td>
+        <a href="/items/{{ x.id }}" class="endpoint">
+          <code>{{ x.item.old.method }} {{ x.item.old.path }}</code>
+          <span class="arrow">→</span>
+          <code>{{ x.item.new.method }} {{ x.item.new.path }}</code>
+        </a>
+        {% if x.item.note %}<div class="muted small">{{ x.item.note }}</div>{% endif %}
+      </td>
+      <td class="nowrap">{{ x.item.claimed_status }}</td>
+      <td><span class="chip c-{{ x.verdict|vclass }}">{{ x.verdict }}</span></td>
+      <td class="nowrap">{% if x.decisions_total %}{{ x.decisions_done }}/{{ x.decisions_total }}{% else %}<span class="muted">—</span>{% endif %}</td>
+      <td class="small">{{ x.verdict_note }}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="6" class="muted">没有这类结论的接口。</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

@@ -1,0 +1,24 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# 密钥：只放本地 .env，绝不进仓库
+.env
+.env.*
+!.env.example
+
+# 运行产物
+runs/
+demo/data/
+*.db
+
+# 本地配置
+recon.toml
+
+# 保留集答案不进仓库（实际存放在仓库外）
+eval/answers_holdout.yaml
+
+# Claude 桌面版的本地预览配置
+.claude/

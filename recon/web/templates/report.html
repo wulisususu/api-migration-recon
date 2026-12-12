@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}验收报告{% endblock %}
+{% block content %}
+<hgroup>
+  <h1>验收报告 <span class="muted">（预览）</span></h1>
+  <p>{{ run.meta.target or run.id }} · {{ done|length }} / {{ views|length }} 个接口确认完毕；没确认完的接口不进报告。</p>
+</hgroup>
+<div class="btn-row">
+  <a role="button" href="/report.md">下载 Markdown</a>
+  <a role="button" class="outline" href="/">回到总览</a>
+</div>
+
+<div class="table-wrap">
+<table class="striped">
+  <thead><tr><th>编号</th><th>新接口</th><th>结论</th><th>说明</th></tr></thead>
+  <tbody>
+  {% for x in views %}
+    <tr>
+      <td><a href="/items/{{ x.id }}">{{ x.id }}</a></td>
+      <td><code>{{ x.item.new.method }} {{ x.item.new.path }}</code></td>
+      <td><span class="chip c-{{ x.verdict|vclass }}">{{ x.verdict }}</span></td>
+      <td class="small">{{ x.verdict_note }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+
+{% for x in done %}
+{% set fs = findings[x.id] %}
+<article class="card report-item">
+  <h3>{{ x.id }} <code>{{ x.item.new.method }} {{ x.item.new.path }}</code> <span class="chip c-{{ x.verdict|vclass }}">{{ x.verdict }}</span></h3>
+  {% if x.short_circuit %}
+    <p>{{ x.short_note }}</p>
+    <ul class="small">
+    {% for label, e in x.evidence.items() %}<li>运行证据 <a href="/evidence/{{ e }}">{{ e }}</a>：{{ run.evidence.get(e, {}).get("locator", label) }}</li>{% endfor %}
+    </ul>
+  {% elif not fs %}
+    <p class="muted small">{{ x.verdict_note }}。</p>
+  {% endif %}
+  {% for verdict, category, ds in fs %}
+    <p><strong>{{ loop.index }}. {{ category }}</strong> <span class="chip c-{{ verdict|vclass }}">{{ verdict }}</span></p>
+    <ul class="small">
+      {% for e in ds|map(attribute="evidence_ids")|sum(start=[])|unique|sort %}
+      <li>运行证据 <a href="/evidence/{{ e }}">{{ e }}</a>：{{ run.evidence.get(e, {}).get("locator", "") }}</li>
+      {% endfor %}
+      {% for d in ds %}
+      <li>差异 <code>{{ d.fact.path }}</code>{% if d.fact.new_path %} → <code>{{ d.fact.new_path }}</code>{% endif %}（{{ d.kind_text }}）：
+        {% if d.decision.action == "confirm" %}<span class="tag sample">示例判断</span> 人工已确认
+        {% elif d.decision.action == "override" %}示例判断为“{{ d.judgement.verdict }}”，人工推翻：{{ d.decision.reason }}
+        {% else %}人工判断：{{ d.decision.reason }}{% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+  {% endfor %}
+</article>
+{% endfor %}
+
+{% if pending %}
+<h2>还没确认完的接口</h2>
+<ul>
+  {% for x in pending %}<li><a href="/items/{{ x.id }}">{{ x.id }}</a> <code>{{ x.item.new.method }} {{ x.item.new.path }}</code>：{{ x.verdict_note }}</li>{% endfor %}
+</ul>
+{% endif %}
+{% endblock %}

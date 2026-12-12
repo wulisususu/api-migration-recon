@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% endblock %} · 接口迁移验收对账</title>
+  {# 不依赖 CDN：工具要在内网里用，样式和脚本都放在 static/ 下 #}
+  <link rel="stylesheet" href="/static/app.css">
+  <script src="/static/htmx-lite.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container">
+      <nav class="top">
+        <a href="/" class="brand">接口迁移验收对账</a>
+        <span class="top-links">
+          <a href="/">总览</a>
+          <a href="/report">验收报告</a>
+        </span>
+      </nav>
+    </div>
+  </header>
+  <div class="container">
+    <p class="proto-banner">
+      <strong>原型</strong>：模型还没接入。标着 <span class="tag sample">示例判断</span> 的内容是手写的演示数据，不是模型输出，只覆盖开发集 A1–A8；B 组接口只能人工判断。
+    </p>
+  </div>
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="container muted small">
+    运行 {{ run.id }} · 代码版本 {{ run.version }} · 确认记录写在 {{ run.dir }}/review.json
+  </footer>
+</body>
+</html>

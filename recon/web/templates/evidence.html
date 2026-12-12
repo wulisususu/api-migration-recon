@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}{{ ev.id }}{% endblock %}
+{% block content %}
+<nav class="crumbs small">
+  <a href="/items/{{ ev.item_id }}">← 回到 {{ ev.item_id }}</a>
+</nav>
+<h1>证据 {{ ev.id }}</h1>
+<dl class="meta">
+  <dt>接口</dt><dd>{{ ev.item_id }}</dd>
+  <dt>种类</dt><dd>{{ {"runtime": "运行证据", "checklist": "清单", "code": "代码证据", "invariant": "性质测试"}.get(ev.kind, ev.kind) }}</dd>
+  <dt>位置</dt><dd><code>{{ ev.locator }}</code></dd>
+  <dt>采集时间</dt><dd>{{ ev.captured_at }}</dd>
+  <dt>SHA-256</dt><dd><code class="hash">{{ ev.sha256 }}</code></dd>
+</dl>
+<p class="small muted">下面是采集时保存的原文，报告里引用的证据 id 都能对回这里；哈希用来证明原文没被改过。</p>
+<pre class="json raw">{{ ev.excerpt }}</pre>
+{% endblock %}

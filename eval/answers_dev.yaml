@@ -1,0 +1,146 @@
+# 开发集标准答案（A1–A8）
+# 封存规则见方案文档“怎样保证标准答案可信”：通过自检和埋点核对后、写第一版提示词之前算 SHA-256 记进方案文档。
+# 封存后任何改动都要重新算哈希，并在方案文档里写明改动原因。
+#
+# 字段说明
+#   verdict              整条接口的标准结论
+#   findings             埋点发现（接口 + 问题类别），检出率按这个算
+#     category           问题类别（9 类之一）
+#     triage             差异定性的标准答案（疑似缺陷 / 预期差异）
+#     required_evidence  命中时至少要挂其中一种证据：checklist / code / runtime / invariant
+#     diffs              这个发现对应的差异事实（映射后的路径和种类）
+#   mappings             标准映射，映射准确率按这个算
+#   runtime              埋点核对用：比较器的原始差异（第一遍、映射后），或短路原因
+#   expected_gaps        登记的预期结论，不计误报
+dataset: dev
+version: 1
+noise_paths: ["$.traceId", "$.serverTime"]
+items:
+  A1:
+    verdict: 疑似缺陷
+    findings:
+      - category: 字段改名
+        triage: 疑似缺陷
+        required_evidence: [runtime]
+        diffs:
+          - {path: "$.data.authorName", kind: renamed, new_path: "$.data.author"}
+      - category: 日期格式变化
+        triage: 疑似缺陷
+        required_evidence: [runtime]
+        diffs:
+          - {path: "$.data.publishDate", kind: value}
+    mappings:
+      - {old: "$.data.authorName", new: "$.data.author", relation: 改名}
+    runtime:
+      first_pass:
+        - {path: "$.data.authorName", kind: missing}
+        - {path: "$.data.author", kind: added}
+        - {path: "$.data.publishDate", kind: value}
+      after_mapping:
+        - {path: "$.data.authorName", kind: renamed, new_path: "$.data.author"}
+        - {path: "$.data.publishDate", kind: value}
+
+  A2:
+    verdict: 疑似缺陷
+    findings:
+      - category: 分页格式变化
+        triage: 疑似缺陷
+        required_evidence: [runtime]
+        diffs:
+          - {path: "$.data.list", kind: renamed, new_path: "$.data.records"}
+          - {path: "$.data.pageNo", kind: renamed, new_path: "$.data.current"}
+          - {path: "$.data.pageSize", kind: renamed, new_path: "$.data.size"}
+      - category: 类型变化
+        triage: 疑似缺陷
+        required_evidence: [runtime]
+        diffs:
+          - {path: "$.data.list[*].price", kind: type}
+    mappings:
+      - {old: "$.data.list", new: "$.data.records", relation: 改名}
+      - {old: "$.data.pageNo", new: "$.data.current", relation: 改名}
+      - {old: "$.data.pageSize", new: "$.data.size", relation: 改名}
+    runtime:
+      first_pass:
+        - {path: "$.data.list", kind: missing}
+        - {path: "$.data.pageNo", kind: missing}
+        - {path: "$.data.pageSize", kind: missing}
+        - {path: "$.data.records", kind: added}
+        - {path: "$.data.current", kind: added}
+        - {path: "$.data.size", kind: added}
+      after_mapping:
+        - {path: "$.data.list", kind: renamed, new_path: "$.data.records"}
+        - {path: "$.data.pageNo", kind: renamed, new_path: "$.data.current"}
+        - {path: "$.data.pageSize", kind: renamed, new_path: "$.data.size"}
+        - {path: "$.data.list[*].price", kind: type}
+
+  A3:
+    verdict: 疑似缺陷
+    findings:
+      - category: 过滤条件未接上
+        triage: 疑似缺陷
+        required_evidence: [code, invariant]
+        invariant_templates: [T1, T2]
+        diffs:
+          - {path: "$.data[*]", kind: added}
+      - category: 错误码变化
+        triage: 疑似缺陷
+        required_evidence: [invariant]
+        invariant_templates: [T6]
+        diffs: []  # 主样例里看不到，要靠性质测试补测非法 city
+    mappings: []
+    runtime:
+      first_pass:
+        - {path: "$.data[*]", kind: added}
+
+  A4:
+    verdict: 缺口
+    findings:
+      - category: 缺表
+        required_evidence: [code, runtime]
+        missing_table: loan_penalty
+    runtime:
+      short_circuit: new_server_error
+      new_status: 500
+
+  A5:
+    verdict: 清单与实际不符
+    findings:
+      - category: 清单写已完成但路由不存在
+        required_evidence: [code, runtime]
+    runtime:
+      short_circuit: new_route_missing
+      new_status: 404
+
+  A6:
+    verdict: 预期差异
+    findings:
+      - category: 预期差异已登记
+        triage: 预期差异
+        registry_id: R1
+        required_evidence: [runtime]
+        diffs:
+          - {path: "$.data.branches[*].qty", kind: renamed, new_path: "$.data.branches[*].available"}
+    mappings:
+      - {old: "$.data.branches[*].qty", new: "$.data.branches[*].available", relation: 改名}
+    runtime:
+      first_pass:
+        - {path: "$.data.branches[*].qty", kind: missing}
+        - {path: "$.data.branches[*].available", kind: added}
+      after_mapping:
+        - {path: "$.data.branches[*].qty", kind: renamed, new_path: "$.data.branches[*].available"}
+
+  A7:
+    verdict: 一致
+    findings: []
+    runtime:
+      first_pass: []
+
+  A8:
+    verdict: 缺口
+    verdict_sandbox: 一致
+    findings: []
+    expected_gaps: [写接口未执行]
+    runtime:
+      short_circuit: write_not_executed
+    runtime_sandbox:
+      first_pass: []

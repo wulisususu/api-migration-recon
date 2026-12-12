@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}{{ v.id }}{% endblock %}
+{% block content %}
+<div id="item-body" hx-target="this" hx-swap="innerHTML">
+  {% include "_item_body.html" %}
+</div>
+{% endblock %}
